@@ -1,6 +1,8 @@
 // axis-aligned bounding boxes for acceleration structures
 #pragma once
 
+#include <limits>
+
 #include "raytracing/vec3.h"
 #include "raytracing/ray.h"
 #include <cmath>
@@ -19,53 +21,12 @@ public:
     }
 
     AABB() {
-        minv = Vec3(MAXFLOAT);
-        maxv = Vec3(-MAXFLOAT);
+        minv = Vec3(std::numeric_limits<float>::max());
+        maxv = Vec3(std::numeric_limits<float>::min());
     }
 
     // ===== METHODS =====
     
-    // test intersection - Smit's method
-    // bool intersect (const Ray& ray, double t0, double t1) const {
-    //     double divx, tmin, tmax, tymin, tymax, tzmin, tzmax;
-    //     // test x-dir
-    //     divx = 1 / ray.d.x;
-    //     if (divx >= 0) {
-    //         tmin = (minv.x - ray.o.x) * divx;
-    //         tmax = (maxv.x - ray.o.x) * divx;
-    //     } else {
-    //         tmin = (maxv.x - ray.o.x) * divx;
-    //         tmax = (minv.x - ray.o.x) * divx; 
-    //     }
-
-    //     // test y-dir
-    //     if (ray.d.y >= 0) {
-    //         tymin = (minv.y - ray.o.y) / ray.d.y;
-    //         tymax = (maxv.y - ray.o.y) / ray.d.y;
-    //     } else {
-    //         tymin = (maxv.y - ray.o.y) / ray.d.y;
-    //         tymax = (minv.y - ray.o.y) / ray.d.y;
-    //     }
-
-    //     // early stopping tests
-    //     if ( (tmin > tymax) || (tymin > tmax) ) return false;
-    //     if (tymin > tmin) tmin = tymin;
-    //     if (tymax < tmax) tmax = tymax;
-
-    //     // test z-dir
-    //     if (ray.d.z >= 0) {
-    //         tzmin = (minv.z - ray.o.z) / ray.d.z;
-    //         tzmax = (maxv.z - ray.o.z) / ray.d.z;
-    //     } else {
-    //         tzmin = (maxv.z - ray.o.z) / ray.d.z;
-    //         tzmax = (minv.z - ray.o.z) / ray.d.z;
-    //     }
-
-    //     if ( (tmin > tzmax) || (tzmin > tmax) ) return false;
-    //     if (tzmin > tmin) tmin = tzmin;
-    //     if (tzmax < tmax) tmax = tzmax;
-    //     return ( (tmin < t1) && (tmax > t0) );
-    // }
     bool intersect(const Ray& ray, double t0, double t1) const {
         double tmin = t0;
         double tmax = t1;
