@@ -26,7 +26,6 @@ public:
     }
 
     // ===== METHODS =====
-    
     bool intersect(const Ray& ray, double t0, double t1) const {
         double tmin = t0;
         double tmax = t1;

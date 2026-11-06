@@ -83,7 +83,7 @@ public:
     }
 };
 
-// Also add this for convenience: scalar * vector
+// For readability, right multiplication by a scalar
 inline Vec3 operator*(double c, const Vec3& v) {
     return Vec3(v.x * c, v.y * c, v.z * c);
 }
