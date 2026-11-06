@@ -1,4 +1,6 @@
 #include "raytracing.h"
+#include <numbers>
+
 #include "cameras.h"
 
 
@@ -25,7 +27,7 @@ PerspectiveCam::PerspectiveCam(Vec3 look_from, Vec3 look_at, double aspect_, dou
 }
 
 Ray PerspectiveCam::generate_ray(int x, int y, int width, int height) {
-    double scale = tan(fov * M_PI / 360.0);
+    double scale = tan(fov * (3.14159265358979323) / 360.0);
     double px = (2 * (x + 0.5) / width - 1) * aspect * scale;
     double py = (1 - 2 * (y + 0.5) / height) * scale;
 

@@ -4,6 +4,7 @@
 #include <string>
 #include <sstream>
 #include <iostream>
+#include <limits>
 
 #include "surfaces/mesh.h"
 
@@ -47,8 +48,8 @@ TriangularMesh::TriangularMesh(const std::string& filename, Material* mat) {
     std::string line;
 
     // Bounding box vec
-    Vec3 minv = Vec3(MAXFLOAT);
-    Vec3 maxv = Vec3(-MAXFLOAT);
+    Vec3 minv = Vec3(std::numeric_limits<float>::max());
+    Vec3 maxv = Vec3(std::numeric_limits<float>::min());
 
     while (std::getline(file, line)) {
         std::istringstream iss(line);

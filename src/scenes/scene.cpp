@@ -60,8 +60,8 @@ Vec3 Scene::project_background(const Ray& ray) const {
     float phi   = asin(d.z);        // [-π/2, π/2]
 
     // Convert to texture coordinates [0,1]
-    float u = (theta + M_PI) / (2.0f * M_PI);
-    float v = (phi + M_PI / 2.0f) / M_PI;
+    float u = (theta + 3.14159265358979323) / (2.0f * 3.14159265358979323);
+    float v = (phi + 3.14159265358979323 / 2.0f) / 3.14159265358979323;
 
     // Wrap horizontally, clamp vertically
     u = fmodf(u, 1.0f);
