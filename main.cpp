@@ -60,8 +60,113 @@ void visualize_loss(const std::vector<Vec3> &im1, const std::vector<Vec3> &im2, 
 }
 
 // ================= Inverse Graphics - Simple Gradient Descent ===============
+// int main() {
+//     // ======================== Ground Truth Image ============================
+//     Scene scene(
+//         std::make_shared<PerspectiveCam>(
+//             Vec3(0, 3.75, 1.5),
+//             Vec3(0, 0, 1.5),
+//             1.0,
+//             114.0
+//         )
+//     );
+//     scene.load_background("backgrounds/sunrise.hdr");
+    
+//     // Cornell Box
+//     Cuboid left_wall(
+//         Vec3(1.5, 0, 0),   // min
+//         Vec3(1.51, 3, 3), // max
+//         &green_plastic
+//     );
+//     Cuboid right_wall(
+//         Vec3(-1.5, 0, 0),
+//         Vec3(-1.49, 3, 3),
+//         &red_plastic
+//     );
+//     Cuboid floor(
+//         Vec3(-1.5, 0, -0.01),
+//         Vec3(1.5, 3, 0),
+//         &matte_clay
+//     );
+//     Cuboid ceiling(
+//         Vec3(-1.5, 0, 3),
+//         Vec3(1.5, 3, 3.01),
+//         &matte_clay
+//     );
+//     Cuboid back_wall(
+//         Vec3(-1.5, -0.01, 0),
+//         Vec3(1.5, 0, 3),
+//         &matte_clay
+//     );
+
+//     // Additional Geometry
+//     Sphere sphere_a(
+//         0.5,
+//         Vec3(0, 2.5, 0.5),
+//         &glass
+//     );
+//     Sphere sphere_b(
+//         0.5,
+//         Vec3(0.75, 0.55, 0.5),
+//         &ruby
+//     );
+//     Sphere sphere_c(
+//         0.5,
+//         Vec3(-1, 1, 0.5),
+//         &chrome
+//     );
+//     Triangle tri_a(
+//         // Vec3(-1.5, 0, 3),
+//         Vec3(0, 0, 3),
+//         Vec3(-1.5, 0, 1.5),
+//         Vec3(-1.5, 1, 3),
+//         &gold
+//     );
+
+//     scene.add_surface(&left_wall);
+//     scene.add_surface(&right_wall);
+//     scene.add_surface(&floor);
+//     scene.add_surface(&ceiling);
+//     scene.add_surface(&back_wall);
+//     scene.add_surface(&sphere_a);
+//     scene.add_surface(&sphere_b);
+//     scene.add_surface(&sphere_c);
+//     scene.add_surface(&tri_a);
+
+//     PointLight light_a( // Set initial light position
+//         Vec3(0, 15, 0),
+//         Vec3(1),
+//         90
+//     );
+//     PointLight light_b(
+//         Vec3(2, 5, 5),
+//         Vec3(1),
+//         45
+//     );
+//     scene.add_light(&light_a);
+//     scene.add_light(&light_b);
+
+    
+//     // print final result, save to png
+//     std::vector<Vec3> im1 = scene.render(5000, 5000);
+//     save_png_from_vec(im1, 5000, 5000, "test1.png");
+
+//     // alter parameters (swap materials and lighting)
+//     sphere_a.material = &ruby;
+//     sphere_b.material = &chrome;
+//     sphere_c.material = &glass;
+
+//     light_a.position.z = 5;
+//     light_b.position.z = 0;
+
+//     std::vector<Vec3> im2 = scene.render(5000, 5000);
+//     save_png_from_vec(im2, 5000, 5000, "test2.png");
+
+//     // compute loss
+//     visualize_loss(im1, im2, 5000, 5000, "test_diff.png");
+// }
+
 int main() {
-    // ======================== Ground Truth Image ============================
     Scene scene(
         std::make_shared<PerspectiveCam>(
             Vec3(0, 3.75, 1.5),
@@ -70,98 +175,27 @@ int main() {
             114.0
         )
     );
-    scene.load_background("backgrounds/sunrise.hdr");
-    
-    // Cornell Box
-    Cuboid left_wall(
-        Vec3(1.5, 0, 0),   // min
-        Vec3(1.51, 3, 3), // max
-        &green_plastic
-    );
-    Cuboid right_wall(
-        Vec3(-1.5, 0, 0),
-        Vec3(-1.49, 3, 3),
-        &red_plastic
-    );
+
     Cuboid floor(
         Vec3(-1.5, 0, -0.01),
         Vec3(1.5, 3, 0),
         &matte_clay
     );
-    Cuboid ceiling(
-        Vec3(-1.5, 0, 3),
-        Vec3(1.5, 3, 3.01),
-        &matte_clay
-    );
-    Cuboid back_wall(
-        Vec3(-1.5, -0.01, 0),
-        Vec3(1.5, 0, 3),
-        &matte_clay
-    );
-
-    // Additional Geometry
     Sphere sphere_a(
         0.5,
         Vec3(0, 2.5, 0.5),
-        &glass
+        &green_glass
     );
-    Sphere sphere_b(
-        0.5,
-        Vec3(0.75, 0.55, 0.5),
-        &ruby
-    );
-    Sphere sphere_c(
-        0.5,
-        Vec3(-1, 1, 0.5),
-        &chrome
-    );
-    Triangle tri_a(
-        // Vec3(-1.5, 0, 3),
-        Vec3(0, 0, 3),
-        Vec3(-1.5, 0, 1.5),
-        Vec3(-1.5, 1, 3),
-        &gold
-    );
-
-    scene.add_surface(&left_wall);
-    scene.add_surface(&right_wall);
-    scene.add_surface(&floor);
-    scene.add_surface(&ceiling);
-    scene.add_surface(&back_wall);
-    scene.add_surface(&sphere_a);
-    scene.add_surface(&sphere_b);
-    scene.add_surface(&sphere_c);
-    scene.add_surface(&tri_a);
-
     PointLight light_a( // Set initial light position
         Vec3(0, 15, 0),
         Vec3(1),
         90
     );
-    PointLight light_b(
-        Vec3(2, 5, 5),
-        Vec3(1),
-        45
-    );
+
     scene.add_light(&light_a);
-    scene.add_light(&light_b);
+    scene.add_surface(&floor);
+    scene.add_surface(&sphere_a);
 
-    
-    // print final result, save to png
     std::vector<Vec3> im1 = scene.render(5000, 5000);
-    save_png_from_vec(im1, 5000, 5000, "test1.png");
-
-    // alter parameters (swap materials and lighting)
-    sphere_a.material = &ruby;
-    sphere_b.material = &chrome;
-    sphere_c.material = &glass;
-
-    light_a.position.z = 5;
-    light_b.position.z = 0;
-
-    std::vector<Vec3> im2 = scene.render(5000, 5000);
-    save_png_from_vec(im2, 5000, 5000, "test2.png");
-
-    // compute loss
-    visualize_loss(im1, im2, 5000, 5000, "test_diff.png");
+    save_png_from_vec(im1, 5000, 5000, "bottle.png");
 }
