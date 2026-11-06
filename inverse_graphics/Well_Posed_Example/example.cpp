@@ -1,6 +1,6 @@
-/* Ill Posed Scene: optimization problem. 
+/* Well Posed Scene: optimization problem. 
 
-*Ground Truth*: rendered image with a reflective sphere in the foreground, various object in reflection/background.
+*Ground Truth*: rendered image with two spheres and two prisms on a plane, various materials.
 
 *Problem*: Recover the position of the lighting used in the scene.
 
@@ -76,61 +76,53 @@ int main() {
 
     Scene scene(
         std::make_shared<PerspectiveCam>(
-            Vec3(3, 0, -0.2),
-            Vec3(0, 0, 0),
+            Vec3(0, 5, 6),
+            Vec3(0),
             1.0,
             114.0
         )
     );
-    scene.load_background("cobble.hdr");
+    scene.load_background("sunrise.hdr");
     
     // Load geometry
-    Sphere reflection = Sphere(
-        2,
-        Vec3(0),
-        &chrome // ground truth material
+    Cuboid floor = Cuboid(
+        Vec3(-5, -5, -1),
+        Vec3(5, 5, 1),
+        &matte_clay
     );
-    scene.add_surface(&reflection);
-
-    Sphere orb_1 = Sphere(
+    Sphere gold_ball = Sphere(
         1,
-        Vec3(3, 2, 3),
+        Vec3(-2, -2, 1.5),
+        &glass
+    );
+    Sphere plastic_ball = Sphere(
+        1,
+        Vec3(0, 0, 1.5),
         &red_plastic
     );
-    Sphere orb_2 = Sphere(
-        1,
-        Vec3(4, -2, 0),
+    Cuboid prism_a = Cuboid(
+        Vec3(2.5, -1, 0),
+        Vec3(4, 2, 2.5),
         &amber_glass
     );
-    Cuboid cube_1 = Cuboid(
-        Vec3(1, -3, -3),
-        Vec3(3, 3, -2),
-        &gold
+    Cuboid prism_b = Cuboid(
+        Vec3(-1, 2.5, 0),
+        Vec3(2, 4, 2.5),
+        &green_glass
     );
-    Triangle tri_mirror = Triangle(
-        Vec3(-9, 0, 4),
-        Vec3(-1, -3, 9),
-        Vec3(-1, 3, 9),
-        &copper
-    );
-    scene.add_surface(&orb_1);
-    scene.add_surface(&orb_2);
-    scene.add_surface(&cube_1);
-    scene.add_surface(&tri_mirror);
+    scene.add_surface(&floor);
+    scene.add_surface(&gold_ball);
+    scene.add_surface(&plastic_ball);
+    scene.add_surface(&prism_a);
+    scene.add_surface(&prism_b);
 
-    // Load lighting
-    PointLight light1 = PointLight(
-        Vec3(4, 0, 5),
+    // Load initial lighting
+    PointLight sun = PointLight( // Set initial light position
+        Vec3(5, 0, 7),
         Vec3(1),
         75
     );
-    scene.add_light(&light1);
-    PointLight light2 = PointLight(
-        Vec3(4, 2, -3),
-        Vec3(1),
-        50
-    );
-    scene.add_light(&light2);
+    scene.add_light(&sun);
 
 
     // ========== Optimization Setup ==========
@@ -143,22 +135,9 @@ int main() {
     save_png_from_vec(ground_truth, WIDTH, HEIGHT, "ground_truth.png");
     std::cout << "ground truth saved to /ground_truth.png" << std::endl;
 
-    // Initialize goal parameters - educated guess based on rendered ground truth.
-    Vec3 params(0.5, 0.95, 0.0);
-    Material goal_mat(
-        // params to optimize
-        Vec3(params.x),     // ambient coefficient  
-        Vec3(params.y),     // diffuse coefficient
-        Vec3(params.z),     // specular coefficient
-
-        // hardcoded material properties
-        90,           // phong exponent (shininess)
-        2.5,          // index of refraction
-        0.0,          // filter - no transmission
-        0.95,         // reflection - mirror reflection
-        Vec3(1.0)     // filter color: irrelevant, no transmission
-    );
-    reflection.material = &goal_mat;
+    // Initialize goal parameters
+    Vec3 params = Vec3(0, 2, 5);
+    sun.position = params;
     
     // ========== ADAM Optimization Loop ==========
 
@@ -166,7 +145,7 @@ int main() {
     double alpha = 0.05;
     double beta_1 = 0.9;
     double beta_2 = 0.999;
-    double pertubation = 0.025;
+    double pertubation = 0.05;
     double pertubation2 = 2 * pertubation;
     double epsilon = 10e-8;
     int max_iters = 10000;
@@ -177,7 +156,7 @@ int main() {
 
     save_png_from_vec(initial_guess, WIDTH, HEIGHT, "initial_guess.png");
     printf("Initial guess (%.2f, %.2f, %.2f) was saved to initial_guess.png\n", params.x, params.y, params.z);
-    printf("Initial photometric loss: %.2e\n", loss_curr);
+    printf("Initial photometric loss: %.2f\n", loss_curr);
 
     // ADAM Loop
     Vec3 m(0.0); // first moment vector
@@ -189,24 +168,24 @@ int main() {
         // 1. Estimate gradients with central finite differences
         double low_loss, high_loss;
         
-        // - Perturb ambient coefficient
-        goal_mat.ka = Vec3(params.x + pertubation);
+        // - Perturb lighting x-coordinate
+        sun.position.x += pertubation;
         high_loss = photo_loss(ground_truth, scene.render(WIDTH, HEIGHT));
-        goal_mat.ka = Vec3(params.x - pertubation);
+        sun.position.x -= pertubation2;
         low_loss = photo_loss(ground_truth, scene.render(WIDTH, HEIGHT));
         grad.x = (high_loss - low_loss) / pertubation2;
 
-        // - Perturb diffuse coefficient
-        goal_mat.kd = Vec3(params.y + pertubation);
+        // - Perturb lighting y-coordinate
+        sun.position.y += pertubation;
         high_loss = photo_loss(ground_truth, scene.render(WIDTH, HEIGHT));
-        goal_mat.kd = Vec3(params.y - pertubation);
+        sun.position.y -= pertubation2;
         low_loss = photo_loss(ground_truth, scene.render(WIDTH, HEIGHT));
         grad.y = (high_loss - low_loss) / pertubation2;
 
-        // - Perturb specular coefficient
-        goal_mat.ks = Vec3(params.z + pertubation);
+        // - Perturb lighting z-coordinate
+        sun.position.z += pertubation;
         high_loss = photo_loss(ground_truth, scene.render(WIDTH, HEIGHT));
-        goal_mat.ks = Vec3(params.z - pertubation);
+        sun.position.z -= pertubation2;
         low_loss = photo_loss(ground_truth, scene.render(WIDTH, HEIGHT));
         grad.z = (high_loss - low_loss) / pertubation2;
 
@@ -218,9 +197,7 @@ int main() {
         Vec3 v_hat = v / (1.0 - pow(beta_2, iter));       // Compute bias-corrected second raw moment estimate
 
         params = params - alpha * m_hat / (v_hat.sqrt() + Vec3(epsilon));
-        goal_mat.ka = Vec3(params.x);
-        goal_mat.kd = Vec3(params.y);
-        goal_mat.ks = Vec3(params.z);
+        sun.position = params;
 
         // 3. Diagnostic Information and Early Stopping Conditions
         if (iter % 50 == 0) {
@@ -241,7 +218,7 @@ int main() {
             );
 
             // Early Stopping Conditions
-            if (grad_norm < 1e-4 || loss_curr < 1e-7) {
+            if (grad_norm < 1e-4 || loss_curr < 1e-5) {
                 printf("Early stopping at iteration %d\n", iter);
                 break;
             }
@@ -253,4 +230,10 @@ int main() {
     save_png_from_vec(final_estimate, WIDTH, HEIGHT, "final.png");
     printf("Final params: (%.2f, %.2f, %.2f)\n", params.x, params.y, params.z);
     printf("Final estiamte saved to final.png\n");
+
+    std::cout << "Press Enter to exit...";
+    std::cin.ignore();
+    std::cin.get();
+
+    return 0;   
 }

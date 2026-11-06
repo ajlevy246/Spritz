@@ -140,7 +140,6 @@ int main() {
     // Save Initial Guess
     std::vector<Vec3> initial_guess = scene.render(WIDTH, HEIGHT);
     double loss_curr = photo_loss(ground_truth, initial_guess);
-
     save_png_from_vec(initial_guess, WIDTH, HEIGHT, "initial_guess.png");
     save_png_from_vec(ground_truth, WIDTH, HEIGHT, "ground_truth.png");
     printf("Reference image was saved to ground_truth.png\n");
@@ -214,4 +213,10 @@ int main() {
     save_png_from_vec(final_estimate, WIDTH, HEIGHT, "final.png");
     printf("Final params: (%.2f, %.2f, %.2f)\n", params.x, params.y, params.z);
     printf("Final estimate saved to final.png\n");
+
+    std::cout << "Press Enter to exit...";
+    std::cin.ignore();
+    std::cin.get();
+
+    return 0;   
 }
