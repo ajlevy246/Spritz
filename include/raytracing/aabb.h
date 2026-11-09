@@ -21,8 +21,8 @@ public:
     }
 
     AABB() {
-        minv = Vec3(std::numeric_limits<float>::max());
-        maxv = Vec3(std::numeric_limits<float>::min());
+        minv = Vec3(std::numeric_limits<double>::max());
+        maxv = Vec3(std::numeric_limits<double>::lowest());
     }
 
     // ===== METHODS =====
