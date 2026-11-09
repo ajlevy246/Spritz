@@ -2,6 +2,7 @@
 #pragma once
 
 #include <limits>
+#include <algorithm>
 
 #include "raytracing/vec3.h"
 #include "raytracing/ray.h"
@@ -52,4 +53,49 @@ public:
         return true;
     }
 
+    // ===== UTILS =====
+    void extend(const Vec3& p) {
+        minv.x = std::min(minv.x, p.x);
+        minv.y = std::min(minv.y, p.y);
+        minv.z = std::min(minv.z, p.z);
+        maxv.x = std::max(maxv.x, p.x);
+        maxv.y = std::max(maxv.y, p.y);
+        maxv.z = std::max(maxv.z, p.z);
+    }
+
+    void extend(const AABB& other) {
+        minv.x = std::min(minv.x, other.minv.x);
+        minv.y = std::min(minv.y, other.minv.y);
+        minv.z = std::min(minv.z, other.minv.z);
+        maxv.x = std::max(maxv.x, other.maxv.x);
+        maxv.y = std::max(maxv.y, other.maxv.y);
+        maxv.z = std::max(maxv.z, other.maxv.z);
+    }
+
+    Vec3 centroid() const {
+        return (minv + maxv) * 0.5;
+    }
+
+    // Longest axis: 0=x, 1=y, 2=z (spatial-median split axis).
+    int longest_axis() const {
+        double ex = maxv.x - minv.x, ey = maxv.y - minv.y, ez = maxv.z - minv.z;
+        if (ex >= ey && ex >= ez) return 0;
+        if (ey >= ez) return 1;
+        return 2;
+    }
+
+    // Surface area, used for SAH-style quality/degradation curves; 0 for empty boxes.
+    double area() const {
+        double ex = maxv.x - minv.x, ey = maxv.y - minv.y, ez = maxv.z - minv.z;
+        if (ex <= 0.0 || ey <= 0.0 || ez <= 0.0) return 0.0;
+        return 2.0 * (ex * ey + ey * ez + ez * ex);
+    }
+
+    static AABB from_triangle(const Vec3& a, const Vec3& b, const Vec3& c) {
+        AABB box;
+        box.extend(a);
+        box.extend(b);
+        box.extend(c);
+        return box;
+    }
 };
