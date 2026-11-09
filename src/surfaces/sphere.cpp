@@ -59,6 +59,6 @@ Intersection Sphere::hit(const Ray& ray, double t0, double t1) {
     Vec3 normal = (intersection_point - c) / r;
     hit.normal = normal;
     hit.t = t;
-    hit.surface = this;
+    hit.mat = material;
     return hit;
 }

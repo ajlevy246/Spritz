@@ -28,7 +28,7 @@ Intersection Plane::hit(const Ray& ray, double t0, double t1) {
     if (t0 <= t && t <= t1) {
         hit.t = t;
         hit.normal = n;
-        hit.surface = this;
+        hit.mat = material;
     }
     return hit;
 }

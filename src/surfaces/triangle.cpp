@@ -49,6 +49,6 @@ Intersection Triangle::hit(const Ray& ray, double t0, double t1) {
     else {
         hit.normal = normal;
     }
-    hit.surface = this;
+    hit.mat = material;
     return hit;
 }

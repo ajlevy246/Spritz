@@ -39,7 +39,7 @@ Intersection Cuboid::hit(const Ray& ray, double t0_, double t1_) {
     if (t_hit < t0_ || t_hit > t1_) return hit;
 
     hit.t = t_hit;
-    hit.surface = this;
+    hit.mat = material;
 
     // Determine normal
     Vec3 p = ray.evaluate(hit.t);

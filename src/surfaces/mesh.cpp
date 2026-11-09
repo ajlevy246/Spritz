@@ -125,7 +125,7 @@ struct Intersection TriangularMesh::hit(const Ray& ray, double t0, double t1) {
             if (t > t0 && t < t_min) {
                 t_min = t;
                 hit.t = t;
-                hit.surface = this;
+                hit.mat = material;
                 hit.normal = (v2 - v1).cross(v3 - v1).normalized();
                 if (hit.normal.dot(ray.d) > 0.0f) {
                     hit.normal = hit.normal * -1.0f; // flip so always forward facing.

@@ -9,7 +9,7 @@ class Material;
 
 struct Intersection {
     // ===== MEMBERS =====
-    Surface *surface;
+    Material *mat;
     double t;
     Vec3 normal;
 
@@ -18,7 +18,12 @@ struct Intersection {
         t = INFINITY; // default Intersection denotes a miss
     }
     Intersection(Surface* hit_surface, double time, Vec3 intersection_normal) {
-        surface = hit_surface;
+        mat = hit_surface->material;
+        t = time;
+        normal = intersection_normal;
+    }
+    Intersection(Material* hit_material, double time, Vec3 intersection_normal) {
+        mat = hit_material;
         t = time;
         normal = intersection_normal;
     }
