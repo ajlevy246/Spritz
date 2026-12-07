@@ -12,4 +12,5 @@ public:
 
     // ===== METHODS =====
     struct Intersection hit(const Ray& ray, double t0, double t1) override;
+    bool get_bounds(AABB& out) const override;
 };
