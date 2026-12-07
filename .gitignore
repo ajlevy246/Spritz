@@ -1,8 +1,11 @@
 .vscode/
 
 build/
+build_tsan/
 *.o
 spritz
+benchmark
+results.csv
 
 animation/
 backgrounds/
