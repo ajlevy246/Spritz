@@ -62,3 +62,11 @@ Intersection Sphere::hit(const Ray& ray, double t0, double t1) {
     hit.mat = material;
     return hit;
 }
+
+bool Sphere::get_bounds(AABB& out) const {
+    const Vec3 extent(r, r, r);
+    out.minv = c - extent;
+    out.maxv = c + extent;
+
+    return true;
+}

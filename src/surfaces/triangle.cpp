@@ -2,8 +2,6 @@
 
 #include "surfaces.h"
 
-#define min(a,b) (((a) < (b)) ? (a) : (b))
-
 // ===== CONSTRUCTORS =====
 Triangle::Triangle(Vec3 vert1, Vec3 vert2, Vec3 vert3, Material* mat) {
     v1 = vert1;
@@ -51,4 +49,9 @@ Intersection Triangle::hit(const Ray& ray, double t0, double t1) {
     }
     hit.mat = material;
     return hit;
+}
+
+bool Triangle::get_bounds(AABB& out) const {
+    out = AABB::from_triangle(v1, v2, v3);
+    return true;
 }

@@ -52,3 +52,11 @@ Intersection Cuboid::hit(const Ray& ray, double t0_, double t1_) {
 
     return hit;
 }
+
+bool Cuboid::get_bounds(AABB& out) const {
+    // for now, cuboids are just AABBs...
+    out.minv = min_p;
+    out.maxv = max_p;
+
+    return true;
+}
