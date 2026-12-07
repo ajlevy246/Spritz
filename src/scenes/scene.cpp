@@ -1,4 +1,5 @@
 #include "scenes.h"
+#include "bvh.h"
 
 // #include <stdio.h>
 #include <cstdio>
@@ -90,6 +91,10 @@ Vec3 Scene::project_background(const Ray& ray) const {
 
 // Simple tracing logic: check if a ray has hit an object in the scene
 Intersection Scene::hit(const Ray& ray, double t0, double t1) const {
+    // If the program runner has an active BVH implementation, it's used instead of a linear scan.
+    const SceneVersion* v = active_version.load(std::memory_order_acquire);
+    if (v) return bvh_hit(*v, ray, t0, t1);
+
     Intersection hit = Intersection();
     for (Surface* object : objects) {
         Intersection curr = object->hit(ray, t0, t1);
@@ -110,17 +115,16 @@ Vec3 Scene::shade_ray(const Ray& ray, int bounce) const {
 
     // Calculate illumination at the point of intersection
     Vec3 shade = Vec3(0);
-    shade = hit_obj.surface->material->shade(*this, ray, hit_obj, bounce);
+    shade = hit_obj.mat->shade(*this, ray, hit_obj, bounce);
     return shade;
-    
 }
 
 
-// // Manual parallel rendering logic. Returns a 1d array of pixel values
+// Manual parallel rendering logic. Returns a 1d array of pixel values
 std::vector<Vec3> Scene::render(int width, int height) const {
     std::vector<Vec3> pixels(width * height, Vec3(0, 0, 0));
     
-    unsigned int num_threads = std::thread::hardware_concurrency();
+    unsigned int num_threads = std::max(1u, std::thread::hardware_concurrency());
     std::vector<std::thread> threads;
     
     auto render_rows = [&](int start_y, int end_y) {
