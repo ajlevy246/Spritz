@@ -7,6 +7,20 @@
 class Surface;
 class Material;
 
+struct Intersection;
+
+class Surface { // Abstract base class for all Surfaces
+public:
+    Material* material;
+    
+    virtual Intersection hit(const Ray& ray, double t0, double t1) = 0;
+    
+    // returns false for surfaces with infinite bounds (i.e. Plane)
+    virtual bool get_bounds(AABB& out) const {
+        return false;
+    }
+};
+
 struct Intersection {
     // ===== MEMBERS =====
     Material *mat;
@@ -27,10 +41,4 @@ struct Intersection {
         t = time;
         normal = intersection_normal;
     }
-};
-
-class Surface { // Abstract base class for all Surfaces
-public:
-    Material* material;
-    virtual Intersection hit(const Ray& ray, double t0, double t1) = 0;
 };
