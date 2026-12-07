@@ -13,6 +13,13 @@ public:
     inline Vec3(double new_x, double new_y, double new_z) : x(new_x), y(new_y), z(new_z) {}
 
     // ===== OPERATORS =====
+    inline double operator[](int axis) const {
+        switch (axis) {
+            case 0: return x;
+            case 1: return y;
+            default: return z;
+        }
+    }
     inline Vec3 operator+(const Vec3& v) const {
         return Vec3(x + v.x, y + v.y, z + v.z);
     }
