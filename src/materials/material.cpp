@@ -78,7 +78,7 @@ Vec3 Material::shade(const Scene& scene, const Ray& ray, const Intersection& hit
                 break; // no more hits, the light has finally reached x
             }
 
-            const Material* blocking_material = shadow_hit.surface->material;
+            const Material* blocking_material = shadow_hit.mat;
 
             if (blocking_material && blocking_material->filter > 0.0) {
                 // Interfering object is transparent
