@@ -1,12 +1,15 @@
 #pragma once
 
 #include <vector>
-#include <memory> //Smart pointers
+#include <memory> // smart pointers
+#include <atomic>
 
 #include "cameras.h"
 #include "lighting.h"
 #include "raytracing.h"
 #include "surfaces.h"
+
+struct SceneVersion; // defined in bvh.h;
 
 const int MAX_BOUNCES = 5;
 
@@ -17,7 +20,12 @@ public:
     std::vector<Surface*> objects;
     std::vector<Light*> lights;
     float* background_data; // loaded from .hdr file
-    
+
+    // BVH dispatch hook. If the hook is non-null, Scene::hit traverses the published
+    // BVH version instead of using the default linear scan.
+    // The owner of the scene version is reponsible for the SceneVersion and setting this hook.
+    std::atomic<const SceneVersion*> active_version{nullptr};
+
     // ===== CONSTRUCTORS =====
     Scene();
     Scene(std::shared_ptr<Camera> camera);
