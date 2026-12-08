@@ -19,7 +19,7 @@ SRC_OBJS  := $(patsubst %.cpp,$(BUILD)/%.o,$(SRC_FILES))
 LIB_OBJS := $(filter-out $(BUILD)/src/benchmark.o,$(SRC_OBJS))
 MAIN_OBJ := $(BUILD)/main.o
 
-.PHONY: all run clean debug tsan test
+.PHONY: all run clean debug tsan test benchmark
 
 all: $(TARGET)
 
@@ -79,6 +79,17 @@ $(TEST_TARGET): tests/test_mesh_bvh.cpp tests/stb_impl.cpp $(LIB)
 	$(CXX) $(CXXFLAGS) $^ -o $@ $(LDFLAGS)
 
 $(TEST_REFIT_TARGET): tests/test_refit.cpp tests/stb_impl.cpp $(LIB)
+	@mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) $^ -o $@ $(LDFLAGS)
+
+# ----- benchmark (course experiment harness) -----
+# src/benchmark.cpp defines its own main(); see the LIB_OBJS filter above.
+
+BENCHMARK_TARGET := $(BUILD)/benchmark
+
+benchmark: $(BENCHMARK_TARGET)
+
+$(BENCHMARK_TARGET): src/benchmark.cpp $(LIB)
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) $^ -o $@ $(LDFLAGS)
 
