@@ -92,7 +92,7 @@ Vec3 Scene::project_background(const Ray& ray) const {
 // Simple tracing logic: check if a ray has hit an object in the scene
 Intersection Scene::hit(const Ray& ray, double t0, double t1) const {
     // If the program runner has an active BVH implementation, it's used instead of a linear scan.
-    const SceneVersion* v = active_version.load(std::memory_order_acquire);
+    const SceneBvh* v = active_version.load(std::memory_order_acquire);
     if (v) return bvh_hit(*v, ray, t0, t1);
 
     Intersection hit = Intersection();

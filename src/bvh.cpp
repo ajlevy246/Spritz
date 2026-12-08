@@ -241,7 +241,7 @@ Intersection BVH::hit(
 // ===== SCENE DISPATCH =====
 
 Intersection bvh_hit(
-    const SceneVersion& version,
+    const SceneBvh& version,
     const Ray& ray,
     double t0,
     double t1

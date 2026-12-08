@@ -9,7 +9,7 @@
 #include "raytracing.h"
 #include "surfaces.h"
 
-struct SceneVersion; // defined in bvh.h;
+struct SceneBvh; // defined in bvh.h;
 
 const int MAX_BOUNCES = 5;
 
@@ -23,8 +23,8 @@ public:
 
     // BVH dispatch hook. If the hook is non-null, Scene::hit traverses the published
     // BVH version instead of using the default linear scan.
-    // The owner of the scene version is reponsible for the SceneVersion and setting this hook.
-    std::atomic<const SceneVersion*> active_version{nullptr};
+    // The owner of the scene version is reponsible for the SceneBvh and setting this hook.
+    std::atomic<const SceneBvh*> active_version{nullptr};
 
     // ===== CONSTRUCTORS =====
     Scene();

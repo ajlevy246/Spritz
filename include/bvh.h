@@ -72,8 +72,8 @@ private:
 
 // A published scene version contains the BVH used for ray traversal.
 // - surface pointers are owned by the underlying scene.
-struct SceneVersion {
-    explicit SceneVersion(
+struct SceneBvh {
+    explicit SceneBvh(
         const std::vector<Surface*>& objects,
         std::size_t max_leaf_size = 4
     ) : bvh(objects, max_leaf_size) {}
@@ -84,7 +84,7 @@ struct SceneVersion {
 
 // Dispatch hook used by Scene::hit().
 Intersection bvh_hit(
-    const SceneVersion& version,
+    const SceneBvh& version,
     const Ray& ray,
     double t0,
     double t1
