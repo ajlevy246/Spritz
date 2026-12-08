@@ -110,6 +110,11 @@ TriangularMesh::TriangularMesh(const std::string& filename, Material* mat) {
 // 3. Test the faces in surviving leaves.
 // Returns the closest hit within (t0, t1), the lowest face index wins for a tie.
 struct Intersection TriangularMesh::hit(const Ray& ray, double t0, double t1) {
+    return hit_const(ray, t0, t1);
+}
+
+// Const form of hit() for const scene versions.
+struct Intersection TriangularMesh::hit_const(const Ray& ray, double t0, double t1) const {
     Intersection hit; // empty hit record denotes a miss
 
     // No triangles/nothing loaded: nothing to hit.
@@ -142,9 +147,9 @@ struct Intersection TriangularMesh::hit(const Ray& ray, double t0, double t1) {
                 if (!prim.bounds.intersect(ray, t0, t_min)) continue;
 
                 const TriangularFace& face = faces[prim.face];
-                Vec3& v1 = vertices[face.idx0];
-                Vec3& v2 = vertices[face.idx1];
-                Vec3& v3 = vertices[face.idx2];
+                const Vec3& v1 = vertices[face.idx0];
+                const Vec3& v2 = vertices[face.idx1];
+                const Vec3& v3 = vertices[face.idx2];
 
                 if (!intersect(ray, v1, v2, v3, t)) continue;
                 if (t <= t0) continue;

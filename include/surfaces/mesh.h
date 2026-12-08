@@ -90,6 +90,10 @@ public:
     // ray-mesh intersection traverses the triangle-level BVH
     struct Intersection hit(const Ray& ray, double t0, double t1) override;
 
+    // Const BVH query: identical traversal and tie-breaks to hit(), for
+    // immutable meshes that must not be modified.
+    struct Intersection hit_const(const Ray& ray, double t0, double t1) const;
+
     bool get_bounds(AABB& out) const override;
 
     // ===== TRIANGLE-LEVEL BVH =====
