@@ -100,7 +100,6 @@ public:
     // Number of nodes in the triangle-level BVH.
     std::size_t bvh_node_count() const { return tri_nodes.size(); }
 
-private:
     // A face of the mesh with precomputed bounds for BVH construction.
     struct TriPrim {
         std::size_t face;    // index into faces[]
@@ -119,6 +118,21 @@ private:
         bool is_leaf() const { return count > 0; }
     };
 
+    // ===== BVH REFIT =====
+
+    // Refresh every BVH bound in place after vertex mutation, keeping the
+    // tree topology. Also refreshes the mesh-wide bounding_box from the current vertices.
+    void refit_bvh();
+
+    // True if every node's bounds enclose the contents. 
+    // Will be used for tests/correctness benchmarks.
+    bool bounds_valid() const;
+
+    // Const accessors for tests and benchmark code.
+    const std::vector<TriNode>& bvh_nodes() const { return tri_nodes; }
+    const std::vector<TriPrim>& bvh_prims() const { return tri_prims; }
+
+private:
     std::vector<TriNode> tri_nodes;
     std::vector<TriPrim> tri_prims;
     std::size_t tri_leaf_size = 4;
