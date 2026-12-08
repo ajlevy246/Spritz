@@ -42,7 +42,7 @@ TriangularMesh::TriangularMesh(const std::string& filename, Material* mat) {
 
     std::ifstream file(filename);
     if (!file)
-        throw std::runtime_error("Cannot open OBJ file");
+        throw std::runtime_error("Cannot open OBJ file '" + filename + "'");
 
     std::vector<Vec3> temp_vertices;
     std::vector<Vec3> temp_normals;
