@@ -12,7 +12,7 @@
 //                                             one-shot render, then exit
 //   ./spritz --help
 //
-// The BVH toggle publishes/unpublishes a SceneVersion through
+// The BVH toggle publishes/unpublishes a SceneBvh through
 // Scene::active_version - the same hook the concurrent_bvh benchmark will
 // use (see concurrent_bvh/IMPLEMENTATION.md, Stage 1). The harness owns the
 // published version and every Surface it points at; nothing is mutated while
@@ -252,7 +252,7 @@ private:
     std::vector<std::unique_ptr<Surface>> objects; // owned geometry
     std::vector<std::unique_ptr<Light>> lights;    // owned lights
 
-    std::unique_ptr<SceneVersion> version; // published BVH, if any
+    std::unique_ptr<SceneBvh> version; // published BVH, if any
     bool bvh_enabled = false;
     bool bvh_dirty = false;
     std::size_t leaf_size = 4;
@@ -422,7 +422,7 @@ private:
     // ===== BVH PUBLICATION =====
 
     void rebuild_bvh(bool verbose) {
-        version = std::make_unique<SceneVersion>(scene->objects, leaf_size);
+        version = std::make_unique<SceneBvh>(scene->objects, leaf_size);
         scene->active_version.store(version.get(), std::memory_order_release);
         bvh_dirty = false;
         if (verbose) {
