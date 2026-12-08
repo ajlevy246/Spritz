@@ -72,11 +72,21 @@ bool parse_double(const std::string& s, double& out) {
     }
 }
 
+// Expand a leading '~' to $HOME, shell-style. Only a bare '~' and '~/...'
+// are touched; anything else (~user, ordinary words) passes through.
+std::string expand_tilde(const std::string& token) {
+    if (token.empty() || token[0] != '~') return token;
+    if (token.size() > 1 && token[1] != '/') return token;
+    const char* home = std::getenv("HOME");
+    if (!home) return token;
+    return std::string(home) + token.substr(1);
+}
+
 std::vector<std::string> tokenize(const std::string& line) {
     std::vector<std::string> tokens;
     std::istringstream iss(line);
     std::string t;
-    while (iss >> t) tokens.push_back(t);
+    while (iss >> t) tokens.push_back(expand_tilde(t));
     return tokens;
 }
 
