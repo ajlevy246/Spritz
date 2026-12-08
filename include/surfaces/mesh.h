@@ -8,6 +8,8 @@
 #include "materials.h"
 #include "raytracing.h"
 
+class ThreadPool; // for the barrier-based parallel refit
+
 struct TriangularFace { 
     int idx0, idx1, idx2; // indices of the three vertices that make up this face.
 };
@@ -128,11 +130,30 @@ public:
     // Will be used for tests/correctness benchmarks.
     bool bounds_valid() const;
 
+    // Barrier-based parallel refit: 
+    //   1. partition the node array into disjoint complete-subtree chunks, 
+    //   2. refit each chunk bottom-up in parallel on the pool (synchronize on pool.wait())
+    //   3. then refit the remaining ancestors above the cut on the calling thread.  
+    // The caller can not run overlapping refits or change geometry while one is running.
+    void refit_bvh_barrier(ThreadPool& pool);
+
+    // Atomic-arrival-counter parallel refit: 
+    //   Exactly one thread computes each internal node.
+    //   Then signals upwards at an arrival counter for each internal node.
+    void refit_bvh_atomic(ThreadPool& pool);
+
     // Const accessors for tests and benchmark code.
     const std::vector<TriNode>& bvh_nodes() const { return tri_nodes; }
     const std::vector<TriPrim>& bvh_prims() const { return tri_prims; }
 
 private:
+    // Recompute node i's bounds from the current geometry.
+    // Each leaf re-computes its primitives bounds from the
+    //  current vertices and unions them.
+    // Each internal node unions its children's bounds, which the caller must
+    // have finished first (see refit_bvh / refit_bvh_barrier).
+    void refit_node(std::size_t i);
+
     std::vector<TriNode> tri_nodes;
     std::vector<TriPrim> tri_prims;
     std::size_t tri_leaf_size = 4;
