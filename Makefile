@@ -69,16 +69,22 @@ $(TSANBUILD)/%.o: %.cpp
 
 TEST_TARGET := $(BUILD)/test_mesh_bvh
 TEST_REFIT_TARGET := $(BUILD)/test_refit
+TEST_CONCURRENT_TARGET := $(BUILD)/test_concurrent
 
-test: $(TEST_TARGET) $(TEST_REFIT_TARGET)
+test: $(TEST_TARGET) $(TEST_REFIT_TARGET) $(TEST_CONCURRENT_TARGET)
 	./$(TEST_TARGET)
 	./$(TEST_REFIT_TARGET)
+	./$(TEST_CONCURRENT_TARGET)
 
 $(TEST_TARGET): tests/test_mesh_bvh.cpp tests/stb_impl.cpp $(LIB)
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) $^ -o $@ $(LDFLAGS)
 
 $(TEST_REFIT_TARGET): tests/test_refit.cpp tests/stb_impl.cpp $(LIB)
+	@mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) $^ -o $@ $(LDFLAGS)
+
+$(TEST_CONCURRENT_TARGET): tests/test_concurrent.cpp tests/stb_impl.cpp $(LIB)
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) $^ -o $@ $(LDFLAGS)
 
