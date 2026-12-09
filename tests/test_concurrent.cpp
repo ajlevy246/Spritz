@@ -27,6 +27,12 @@
 //     latest-request-wins discarding, D8 clean shutdown, and an
 //     integration test where readers traverse old versions while the
 //     builder publishes new ones.
+//  8. lifetime stress (Step 1, IMPLEMENTATION.md 4.2): a reader parks
+//     while holding version A across hundreds of publications; new
+//     readers acquire newer versions; the parked reader resumes,
+//     finishes traversing A, and releases. weak_ptr/use_count
+//     observations prove liveness while held, reclamation on the
+//     releasing thread, and no resurrection (D6/D9).
 //
 // The ray-comparison harness (linear_ref / compare / aimed_ray /
 // random_ray / make_soup) is copied from tests/test_refit.cpp, following
@@ -404,6 +410,194 @@ void test_concurrent_acquire_publish() {
     check(final->id > first_id, "the final version is newer than the first");
 }
 
+// ---------------------------------------------------------------------------
+// Step 1: lifetime stress test (Stage 4.2, PHASE4_PLAN.md)
+// ---------------------------------------------------------------------------
+
+// Per-reader record, written by the owning thread and read after join.
+struct LifetimeSlot {
+    std::uint64_t id = 0;
+    const MeshVersion* ptr = nullptr;
+};
+
+void test_lifetime_stress() {
+    // The Stage 4.2 scenario, deterministic (D9: latches, never sleeps):
+    // a reader acquires version A and parks while holding it; the
+    // publisher retires A and publishes B, then churn versions C, D, ...;
+    // a new reader acquires B; another acquires the latest; all three
+    // hold distinct versions at the same time; the parked reader resumes,
+    // finishes traversing A, and releases. Repeated over rounds so the
+    // total publication count reaches hundreds.
+    //
+    // "Destroyed exactly once" is observed through shared_ptr's own
+    // semantics, keeping this step test-file-only: the sole holder sees
+    // use_count() == 1 once the store retires the version, expired()
+    // flips on its own thread immediately after the final reset
+    // (destruction happens on the releasing thread, D6), and the weak
+    // pointer never resolves again afterwards.
+    constexpr int kRounds = 8;
+    constexpr int kChurnPerRound = 48; // publications after A and B
+
+    std::uint64_t publications = 0;
+
+    for (int round = 0; round < kRounds; ++round) {
+        SceneStore store;
+        const std::size_t faces = 800 + 400 * (std::size_t)round;
+
+        // Version A: weak point kept for the lifetime assertions; after
+        // the publish the main thread holds no reference (D6).
+        auto a = make_version(faces, 1000u + (unsigned)round);
+        std::weak_ptr<const MeshVersion> weak_a = a;
+        const std::uint64_t id_a = a->id;
+        store.publish(std::move(a));
+        ++publications;
+
+        std::latch have_a(1), has_b(1), has_latest(1);
+        std::latch resume_a(1), release_b(1), release_latest(1);
+        LifetimeSlot slot_a, slot_b, slot_latest;
+
+        std::thread reader_a([&] {
+            std::shared_ptr<const MeshVersion> held = store.acquire();
+            check(held != nullptr && held->id == id_a,
+                  "lifetime: reader A acquires the published version A");
+            if (held) {
+                slot_a.id = held->id;
+                slot_a.ptr = held.get();
+                run_version_ray_suite("lifetime-a-pre", *held, 32,
+                                      7000u + (unsigned)round);
+            }
+            have_a.count_down(); // A is held; the publisher may retire it
+            resume_a.wait();     // park until every churn version is out
+
+            if (held) {
+                // A was retired when B was published and has stayed
+                // retired across all churn: the parked reader must be its
+                // only holder, and the version must still traverse
+                // correctly against its own geometry (D9).
+                check(held.use_count() == 1,
+                      "lifetime: a retired held version has exactly one "
+                      "reference");
+                run_version_ray_suite("lifetime-a-post", *held, 48,
+                                      8000u + (unsigned)round);
+                held.reset(); // last reference: destroyed on this thread
+                check(weak_a.expired(),
+                      "lifetime: A is reclaimed on its releasing thread");
+            }
+        });
+
+        have_a.wait();
+
+        // Version B: published, then acquired by the second reader while
+        // it is still current (deterministic; the plan's event set is
+        // unchanged).
+        auto b = make_version(faces, 2000u + (unsigned)round);
+        std::weak_ptr<const MeshVersion> weak_b = b;
+        const std::uint64_t id_b = b->id;
+        store.publish(std::move(b));
+        ++publications;
+
+        std::thread reader_b([&] {
+            std::shared_ptr<const MeshVersion> held = store.acquire();
+            check(held != nullptr && held->id == id_b,
+                  "lifetime: a new reader acquires version B");
+            if (held) {
+                slot_b.id = held->id;
+                slot_b.ptr = held.get();
+            }
+            has_b.count_down();
+            release_b.wait();
+            if (held) {
+                held.reset(); // B's last reference: the store retired it
+                check(weak_b.expired(),
+                      "lifetime: B is reclaimed on its releasing thread");
+            }
+        });
+
+        has_b.wait();
+
+        // Churn: C, D, ... retire B and every version before the latest,
+        // while A and B stay held by their readers.
+        std::weak_ptr<const MeshVersion> weak_latest;
+        std::uint64_t id_latest = 0;
+        for (int i = 0; i < kChurnPerRound; ++i) {
+            auto v = make_version(faces, 3000u + (unsigned)(round * 100 + i));
+            if (i + 1 == kChurnPerRound) {
+                weak_latest = v;
+                id_latest = v->id;
+            }
+            store.publish(std::move(v));
+            ++publications;
+        }
+
+        // A third reader arrives and acquires the latest version.
+        std::thread reader_latest([&] {
+            std::shared_ptr<const MeshVersion> held = store.acquire();
+            check(held != nullptr && held->id == id_latest,
+                  "lifetime: a new reader acquires the latest version");
+            if (held) {
+                slot_latest.id = held->id;
+                slot_latest.ptr = held.get();
+            }
+            has_latest.count_down();
+            release_latest.wait();
+            if (held) {
+                held.reset();
+                // The store still holds the latest version: dropping a
+                // reader's handle must not reclaim it.
+                check(!weak_latest.expired(),
+                      "lifetime: the current version outlives its reader");
+            }
+        });
+
+        has_latest.wait();
+
+        // Simultaneity: A (parked since before B was published), B
+        // (retired by the churn), and the latest (current) are alive at
+        // the same moment, held by three different readers.
+        check(!weak_a.expired(),
+              "lifetime: A survives every retirement while held");
+        check(!weak_b.expired(), "lifetime: B survives retirement while held");
+        check(!weak_latest.expired(), "lifetime: the latest version is alive");
+        check(store.current_id() == id_latest,
+              "lifetime: the store's current version is the latest");
+
+        // Release: the parked reader finishes with A; the newer readers
+        // let go. Each thread checks its own version's reclamation point.
+        resume_a.count_down();
+        release_latest.count_down();
+        release_b.count_down();
+
+        reader_a.join();
+        reader_b.join();
+        reader_latest.join();
+
+        // Post-stress state: the store still holds the latest version;
+        // A and B are gone and stay gone (no resurrection).
+        auto current = store.acquire();
+        check(current != nullptr && current->id == id_latest,
+              "lifetime: the latest version is still current");
+        check(slot_a.id == id_a && slot_b.id == id_b &&
+              slot_latest.id == id_latest,
+              "lifetime: each reader held the intended version");
+        check(id_a < id_b && id_b < id_latest,
+              "lifetime: version ids order A < B < latest");
+        check(slot_a.ptr != slot_b.ptr && slot_b.ptr != slot_latest.ptr &&
+              slot_a.ptr != slot_latest.ptr,
+              "lifetime: three distinct versions held simultaneously");
+        check(weak_a.expired() && weak_a.lock() == nullptr,
+              "lifetime: A stays reclaimed after the final release");
+        check(weak_b.expired(), "lifetime: B stays reclaimed");
+
+        std::printf("info: lifetime round %d: A=%llu held across %d "
+                    "publications; B=%llu; latest=%llu\n",
+                    round, (unsigned long long)id_a, kChurnPerRound + 2,
+                    (unsigned long long)id_b, (unsigned long long)id_latest);
+    }
+
+    std::printf("info: lifetime stress: %d rounds, %llu publications\n",
+                kRounds, (unsigned long long)publications);
+}
+
 void test_reclamation_performance() {
     // Informational measurements for the report (PHASE4_PLAN.md D6):
     // check is_lock_free() rather than assuming, and measure the acquire
@@ -679,6 +873,7 @@ int main() {
     test_snapshot_independence();
     test_reclamation_deterministic();
     test_concurrent_acquire_publish();
+    test_lifetime_stress();
     test_reclamation_performance();
     test_async_builder_basics();
     test_async_builder_discards_obsolete_builds();
