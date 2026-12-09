@@ -11,3 +11,6 @@ animation/
 backgrounds/
 
 logs/
+
+# tracked directly if wanted
+*.obj
