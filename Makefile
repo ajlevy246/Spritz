@@ -19,7 +19,7 @@ SRC_OBJS  := $(patsubst %.cpp,$(BUILD)/%.o,$(SRC_FILES))
 LIB_OBJS := $(filter-out $(BUILD)/src/benchmark.o,$(SRC_OBJS))
 MAIN_OBJ := $(BUILD)/main.o
 
-.PHONY: all run clean debug tsan test benchmark
+.PHONY: all run clean debug tsan tsan-test test benchmark
 
 all: $(TARGET)
 
@@ -64,6 +64,22 @@ $(TSANTARGET): $(patsubst %.cpp,$(TSANBUILD)/%.o,$(SRC_FILES)) $(TSANBUILD)/main
 $(TSANBUILD)/%.o: %.cpp
 	@mkdir -p $(dir $@)
 	$(CXX) -std=c++20 -O1 -g -Iinclude -fsanitize=thread -c $< -o $@
+
+# ThreadSanitizer build of the concurrent test suite (Stage 4.2: the
+# lifetime stress test runs under TSan). On WSL2, TSan dies at init with
+# the default memory mappings; run it with ASLR off:
+#   setarch $(uname -m) -R ./build_tsan/test_concurrent
+
+TSAN_TEST_TARGET := $(TSANBUILD)/test_concurrent
+TSAN_LIB_OBJS := \
+    $(filter-out $(TSANBUILD)/src/benchmark.o, \
+                 $(patsubst %.cpp,$(TSANBUILD)/%.o,$(SRC_FILES)))
+
+tsan-test: $(TSAN_TEST_TARGET)
+
+$(TSAN_TEST_TARGET): $(TSANBUILD)/tests/test_concurrent.o \
+                     $(TSANBUILD)/tests/stb_impl.o $(TSAN_LIB_OBJS)
+	$(CXX) $^ -o $@ $(LDFLAGS) -fsanitize=thread
 
 # ----- tests -----
 
