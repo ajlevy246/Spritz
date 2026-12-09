@@ -5,8 +5,10 @@
 #include <stdexcept>
 #include <utility>
 
-AsyncBuilder::AsyncBuilder(SceneStore& store)
-    : store_(store), worker_([this] { builder_loop(); }) {}
+AsyncBuilder::AsyncBuilder(SceneStore& store) : store_(store) {
+    // Start the worker
+    worker_ = std::thread([this] { builder_loop(); });
+}
 
 AsyncBuilder::~AsyncBuilder() {
     shutdown();
