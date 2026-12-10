@@ -93,7 +93,7 @@ def save(fig, name):
     # fig.savefig(os.path.join(FIGS, f"{name}.pdf"))
     fig.savefig(os.path.join(FIGS, f"{name}.png"), dpi=200)
     plt.close(fig)
-    print(f"wrote figures/{name}.pdf + .png")
+    print(f"wrote figures/{name}.png")
 
 
 def ms(x):
