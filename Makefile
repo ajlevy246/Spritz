@@ -56,29 +56,40 @@ $(DBUILD)/%.o: %.cpp
 TSANBUILD  := build_tsan
 TSANTARGET := spritz_tsan
 
+# Same exclusion as LIB_OBJS: src/benchmark.cpp defines its own main() plus
+# the stb/imageio implementations, so linking it next to main.o collides.
+TSAN_LIB_OBJS := \
+    $(filter-out $(TSANBUILD)/src/benchmark.o, \
+                 $(patsubst %.cpp,$(TSANBUILD)/%.o,$(SRC_FILES)))
+
 tsan: $(TSANTARGET)
 
-$(TSANTARGET): $(patsubst %.cpp,$(TSANBUILD)/%.o,$(SRC_FILES)) $(TSANBUILD)/main.o
+$(TSANTARGET): $(TSAN_LIB_OBJS) $(TSANBUILD)/main.o
 	$(CXX) $^ -o $@ $(LDFLAGS) -fsanitize=thread -g
 
 $(TSANBUILD)/%.o: %.cpp
 	@mkdir -p $(dir $@)
 	$(CXX) -std=c++20 -O1 -g -Iinclude -fsanitize=thread -c $< -o $@
 
-# ThreadSanitizer build of the concurrent test suite (Stage 4.2: the
-# lifetime stress test runs under TSan). On WSL2, TSan dies at init with
-# the default memory mappings; run it with ASLR off:
+# ThreadSanitizer builds of the concurrent test suites. Stage 4.2 runs the
+# lifetime stress test under TSan; Stage 5 (D19) adds test_stage5, which
+# exercises AsyncBuilder / SceneStore / ThreadPool / counted traversal
+# together. On WSL2, TSan dies at init with the default memory mappings;
+# run them with ASLR off:
 #   setarch $(uname -m) -R ./build_tsan/test_concurrent
+#   setarch $(uname -m) -R ./build_tsan/test_stage5
 
 TSAN_TEST_TARGET := $(TSANBUILD)/test_concurrent
-TSAN_LIB_OBJS := \
-    $(filter-out $(TSANBUILD)/src/benchmark.o, \
-                 $(patsubst %.cpp,$(TSANBUILD)/%.o,$(SRC_FILES)))
+TSAN_STAGE5_TARGET := $(TSANBUILD)/test_stage5
 
-tsan-test: $(TSAN_TEST_TARGET)
+tsan-test: $(TSAN_TEST_TARGET) $(TSAN_STAGE5_TARGET)
 
 $(TSAN_TEST_TARGET): $(TSANBUILD)/tests/test_concurrent.o \
                      $(TSANBUILD)/tests/stb_impl.o $(TSAN_LIB_OBJS)
+	$(CXX) $^ -o $@ $(LDFLAGS) -fsanitize=thread
+
+$(TSAN_STAGE5_TARGET): $(TSANBUILD)/tests/test_stage5.o \
+                       $(TSANBUILD)/tests/stb_impl.o $(TSAN_LIB_OBJS)
 	$(CXX) $^ -o $@ $(LDFLAGS) -fsanitize=thread
 
 # ----- tests -----
@@ -86,11 +97,13 @@ $(TSAN_TEST_TARGET): $(TSANBUILD)/tests/test_concurrent.o \
 TEST_TARGET := $(BUILD)/test_mesh_bvh
 TEST_REFIT_TARGET := $(BUILD)/test_refit
 TEST_CONCURRENT_TARGET := $(BUILD)/test_concurrent
+TEST_STAGE5_TARGET := $(BUILD)/test_stage5
 
-test: $(TEST_TARGET) $(TEST_REFIT_TARGET) $(TEST_CONCURRENT_TARGET)
+test: $(TEST_TARGET) $(TEST_REFIT_TARGET) $(TEST_CONCURRENT_TARGET) $(TEST_STAGE5_TARGET)
 	./$(TEST_TARGET)
 	./$(TEST_REFIT_TARGET)
 	./$(TEST_CONCURRENT_TARGET)
+	./$(TEST_STAGE5_TARGET)
 
 $(TEST_TARGET): tests/test_mesh_bvh.cpp tests/stb_impl.cpp $(LIB)
 	@mkdir -p $(dir $@)
@@ -101,6 +114,10 @@ $(TEST_REFIT_TARGET): tests/test_refit.cpp tests/stb_impl.cpp $(LIB)
 	$(CXX) $(CXXFLAGS) $^ -o $@ $(LDFLAGS)
 
 $(TEST_CONCURRENT_TARGET): tests/test_concurrent.cpp tests/stb_impl.cpp $(LIB)
+	@mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) $^ -o $@ $(LDFLAGS)
+
+$(TEST_STAGE5_TARGET): tests/test_stage5.cpp tests/stb_impl.cpp $(LIB)
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) $^ -o $@ $(LDFLAGS)
 
