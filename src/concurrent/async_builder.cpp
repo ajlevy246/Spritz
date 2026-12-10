@@ -38,6 +38,10 @@ std::uint64_t AsyncBuilder::request(std::vector<Vec3> vertices,
                 "AsyncBuilder::request: builder is shut down");
         }
         generation = ++latest_generation_;
+        if (has_pending_) {
+            // Discarded request wasn't yet started, but count it anyway.
+            ++discarded_;
+        }
         pending_.generation = generation;
         pending_.vertices = std::move(vertices);
         pending_.faces = std::move(faces);
