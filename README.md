@@ -3,10 +3,12 @@ Spritz++ is a port of my Python toy raytracer to C++. It's capable of simulating
 
 > For the inverse graphics extension (MATH 5544 - Optimization in Machine Learning Final Project), see [`inverse_graphics/`](./inverse_graphics/README.md)
 
+> For the concurrent BVH experiments (ECE 5510 - Multiprocessor Programming), see [`concurrent_bvh`](./concurrent_bvh/)
+
 ## Some TODOs:
-1. **Bounding Volume Hierarchies:** This is a simple optimization that reduces the number of ray-object intersections by potentially orders of magnitude by testing rays against a spatial tree first, rather than the entire scene.
-2. **Monte Carlo Path Tracing:** Implementing more advanced lighting simulations and microfacet surface models involves a more complex rendering equation thats capable of simulating subsurface scattering.
-3. **Procedural Textures:** Objects with procedural textures allow for materials that look much more realistic (think wood grain, tiling, metals, et cetera).
+- [x] **Bounding Volume Hierarchies:** This is a simple optimization that reduces the number of ray-object intersections by potentially orders of magnitude by testing rays against a spatial tree first, rather than the entire scene.
+- [ ] **Monte Carlo Path Tracing:** Implementing more advanced lighting simulations and microfacet surface models involves a more complex rendering equation thats capable of simulating subsurface scattering.
+- [ ] **Procedural Textures:** Objects with procedural textures allow for materials that look much more realistic (think wood grain, tiling, metals, et cetera).
 
 ## Examples - Renders
 
@@ -14,6 +16,29 @@ Spritz++ is a port of my Python toy raytracer to C++. It's capable of simulating
 <img src="./assets/progress/tray.png" width=500 alt="Sitting on a matte plane are dimly lit spheres and glass prisms.">
 <video src="./assets/progress/night.mp4" width=500 alt="Camera rotates around five spheres of varying materials on a starry background.">
 </div>
+
+## Building and Running Spritz
+
+To compile and run the raytracer, first clone the repository locally:
+```bash
+git clone https://github.com/ajlevy246/Spritz.git
+```
+
+From the project root, first compile the Spritz executable:
+```bash
+make
+```
+
+Give the file execute permissions:
+```bash
+chmod +x ./spritz
+```
+
+then launch the REPL:
+```bash
+./spritz
+```
+enter `help` to get a list of commands, or `render` to jump right in.
 
 ## How's it work? 
 
