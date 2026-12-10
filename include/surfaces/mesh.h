@@ -22,6 +22,14 @@ inline Vec3 face_normal(const Vec3& v1, const Vec3& v2, const Vec3& v3, const Ve
     return n;
 }
 
+// Keep track of traversals for each ray for measurements.
+// Node visits: +1 for each node popped from the traversal stack.
+// Prim tests: +1 for each Moller-Trumbore intersect() call.
+struct TraversalStats {
+    std::size_t node_visits = 0;
+    std::size_t prim_tests = 0;
+};
+
 class TriangularMesh : public Surface {
 public:
     // ===== MEMBERS =====
@@ -94,6 +102,10 @@ public:
     // immutable meshes that must not be modified.
     struct Intersection hit_const(const Ray& ray, double t0, double t1) const;
 
+    // Const BVH query with tracking.
+    struct Intersection hit_const(const Ray& ray, double t0, double t1,
+                                  TraversalStats& stats) const;
+
     bool get_bounds(AABB& out) const override;
 
     // ===== TRIANGLE-LEVEL BVH =====
@@ -151,6 +163,12 @@ public:
     const std::vector<TriPrim>& bvh_prims() const { return tri_prims; }
 
 private:
+
+    // True if we're benchmarking and should keep track of traversal counters.
+    template <bool Count>
+    struct Intersection hit_impl(const Ray& ray, double t0, double t1,
+                                 TraversalStats* stats) const;
+
     // Recompute node i's bounds from the current geometry.
     // Each leaf re-computes its primitives bounds from the
     //  current vertices and unions them.

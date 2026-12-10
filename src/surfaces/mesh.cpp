@@ -113,8 +113,12 @@ struct Intersection TriangularMesh::hit(const Ray& ray, double t0, double t1) {
     return hit_const(ray, t0, t1);
 }
 
-// Const form of hit() for const scene versions.
-struct Intersection TriangularMesh::hit_const(const Ray& ray, double t0, double t1) const {
+// If Count=true, we're benchmarking and should keep track of the 
+//  per-ray traversal counters.
+template <bool Count>
+struct Intersection TriangularMesh::hit_impl(const Ray& ray, double t0,
+                                             double t1,
+                                             TraversalStats* stats) const {
     Intersection hit; // empty hit record denotes a miss
 
     // No triangles/nothing loaded: nothing to hit.
@@ -134,6 +138,9 @@ struct Intersection TriangularMesh::hit_const(const Ray& ray, double t0, double 
         const std::size_t node_index = stack.back();
         stack.pop_back();
 
+        // Add a node visit whenever we pop.
+        if constexpr (Count) ++stats->node_visits;
+
         const TriNode& node = tri_nodes[node_index];
 
         // Skip subtrees that cannot contain a closer hit.
@@ -145,6 +152,9 @@ struct Intersection TriangularMesh::hit_const(const Ray& ray, double t0, double 
 
                 // Skip faces whose bounds can't contain a closer hit.
                 if (!prim.bounds.intersect(ray, t0, t_min)) continue;
+
+                // Increment prim_tests since we're computing the intersection.
+                if constexpr (Count) ++stats->prim_tests;
 
                 const TriangularFace& face = faces[prim.face];
                 const Vec3& v1 = vertices[face.idx0];
@@ -174,6 +184,18 @@ struct Intersection TriangularMesh::hit_const(const Ray& ray, double t0, double 
     }
 
     return hit;
+}
+
+// Const form of hit() for immutable scene versions.
+struct Intersection TriangularMesh::hit_const(const Ray& ray, double t0, double t1) const {
+    return hit_impl<false>(ray, t0, t1, nullptr);
+}
+
+// Same as above but with the per-ray counters.
+struct Intersection TriangularMesh::hit_const(const Ray& ray, double t0,
+                                              double t1,
+                                              TraversalStats& stats) const {
+    return hit_impl<true>(ray, t0, t1, &stats);
 }
 
 bool TriangularMesh::get_bounds(AABB& out) const {
