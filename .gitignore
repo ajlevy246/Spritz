@@ -4,6 +4,7 @@ build/
 build_tsan/
 *.o
 spritz
+spritz_tsan
 benchmark
 results.csv
 
