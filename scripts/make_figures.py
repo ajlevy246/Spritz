@@ -2,7 +2,7 @@
 """make_figures.py - report figures for the concurrent BVH project.
 
 Reads the raw CSVs produced by scripts/run_bvh_experiments.sh from
-concurrent_bvh/data/ and writes one PDF (+ PNG preview) per figure to
+concurrent_bvh/data/ and writes one PNG preview per figure to
 concurrent_bvh/figures/.
 
 Run with the project venv:
@@ -90,7 +90,7 @@ def load_animate(name):
 
 def save(fig, name):
     os.makedirs(FIGS, exist_ok=True)
-    fig.savefig(os.path.join(FIGS, f"{name}.pdf"))
+    # fig.savefig(os.path.join(FIGS, f"{name}.pdf"))
     fig.savefig(os.path.join(FIGS, f"{name}.png"), dpi=200)
     plt.close(fig)
     print(f"wrote figures/{name}.pdf + .png")
