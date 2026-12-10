@@ -329,11 +329,9 @@ def fig_strategies():
             ax.bar(j + (i - 1) * 0.25, rend, width=0.22,
                    bottom=upd, color=MODE_COLOR[mode], alpha=1.0)
     ax.set_xticks(np.arange(3), SIZES)
-    ax.set_ylabel("mean frame time (ms)")
+    ax.set_ylabel("mean frame time (ms)\n(dark: render, light: update)")
     handles = [Patch(color=MODE_COLOR[m]) for m in MODES]
     ax.legend(handles, MODES, loc="upper left")
-    ax.text(0.99, 0.05, "darker: render, lighter: update",
-            transform=ax.transAxes, ha="right", va="bottom", fontsize=7)
     fig.tight_layout()
     save(fig, "fig6_strategies")
 
