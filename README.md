@@ -3,7 +3,7 @@ Spritz++ is a port of my Python toy raytracer to C++. It's capable of simulating
 
 > For the inverse graphics extension (MATH 5544 - Optimization in Machine Learning Final Project), see [`inverse_graphics/`](./inverse_graphics/README.md)
 
-> For the concurrent BVH experiments (ECE 5510 - Multiprocessor Programming), see [`concurrent_bvh`](./concurrent_bvh/)
+> For the concurrent BVH experiments (ECE 5510 - Multiprocessor Programming), see [`concurrent_bvh`](./concurrent_bvh/README.md)
 
 ## Some TODOs:
 - [x] **Bounding Volume Hierarchies:** This is a simple optimization that reduces the number of ray-object intersections by potentially orders of magnitude by testing rays against a spatial tree first, rather than the entire scene.
