@@ -21,7 +21,7 @@
 #include <vector>
 
 #include "raytracing/vec3.h"
-#include "surfaces/mesh.h" // TriangularFace
+#include "surfaces/mesh.h" // TriangularMesh and TriangularFace
 
 class AnimatedClusters {
 public:
@@ -39,6 +39,15 @@ public:
 
     explicit AnimatedClusters(const Config& config);
 
+    // Build the same workload but with a loaded .obj mesh. 
+    // Faces are assigned to clusters by sorting their centroids along the bounding box's longest axis
+    // before following the same orbit as the soups.
+    static AnimatedClusters from_mesh(const TriangularMesh& mesh,
+                                      std::size_t clusters,
+                                      unsigned seed,
+                                      double orbit_scale = 0.5,
+                                      double spin_rate = 0.02);
+
     // Face topology is the same for every frame. 
     const std::vector<TriangularFace>& faces() const { return faces_; }
 
@@ -53,6 +62,9 @@ public:
     double extent_radius() const { return extent_radius_; }
 
 private:
+    // Used by from_mesh, which fills the members directly.
+    AnimatedClusters() = default;
+
     struct Cluster {
         Vec3 base;       // static orbit center
         Vec3 amplitude;  // per-axis Lissajous amplitude
@@ -63,8 +75,11 @@ private:
     };
 
     std::vector<Cluster> clusters_;
-    std::vector<Vec3> vertex_offsets_;
+    std::vector<Vec3> vertex_offsets_; // concatenated over clusters
+    // cluster_vstart_[c] is the first offset index of cluster c; the size
+    // is clusters_.size() + 1. Vertices of cluster c are the range
+    // [cluster_vstart_[c], cluster_vstart_[c + 1]).
+    std::vector<std::size_t> cluster_vstart_;
     std::vector<TriangularFace> faces_;
-    std::size_t verts_per_cluster_ = 0;
     double extent_radius_ = 0.0;
 };
