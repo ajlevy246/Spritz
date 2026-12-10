@@ -1,0 +1,122 @@
+animate: frames=240 rays=64x64 workers=4 K=1 verify_every=64 seed=20261209 sizes=3 modes=3
+CSV: mode,size,frame,version_id,topology_age,update_us,render_us,release_us,rays,node_visits,prim_tests,hits,verify_checked,verify_failures
+
+=== animate summary: mode=refit size=small ===
+config: workload=assets/objects/Koenigsegg.obj clusters=4 faces_per_cluster=1024 rays=64x64 workers=4 frames=240 K=1 verify_every=64 seed=20261209
+camera: d=141.148 extent_radius=65.175 fov=55
+update_us: mean=1136.9 median=1094.9 p95=1473.4 p99=1703.5
+render_us: mean=620.3 median=602.4 p95=834.1 p99=1018.7
+total_us:  mean=1757.2 median=1729.6 p95=2161.4 p99=2521.1
+release_us: mean=0.0 median=0.0 p95=0.0 p99=0.0
+frame_us (update+render+release): mean=1757.2 median=1729.6 p95=2161.4 p99=2521.1
+node_visits/ray: first10=7.25 last10=12.05 min=6.40 max=15.30
+prim_tests/ray:  first10=0.23 last10=0.37 min=0.19 max=0.57
+hit_fraction=0.030 (29325 hits / 983040 ray-frames)
+verify: 15360 checked, 0 failures
+
+=== animate summary: mode=sync size=small ===
+config: workload=assets/objects/Koenigsegg.obj clusters=4 faces_per_cluster=1024 rays=64x64 workers=4 frames=240 K=1 verify_every=64 seed=20261209
+camera: d=141.148 extent_radius=65.175 fov=55
+update_us: mean=6958.0 median=6911.7 p95=7831.4 p99=8514.0
+render_us: mean=562.4 median=543.7 p95=774.2 p99=846.5
+total_us:  mean=7520.4 median=7455.9 p95=8415.7 p99=9479.4
+release_us: mean=0.3 median=0.2 p95=0.4 p99=0.6
+frame_us (update+render+release): mean=7520.6 median=7456.1 p95=8416.1 p99=9479.7
+node_visits/ray: first10=6.11 last10=7.44 min=5.41 max=10.54
+prim_tests/ray:  first10=0.24 last10=0.40 min=0.18 max=0.62
+hit_fraction=0.030 (29325 hits / 983040 ray-frames)
+verify: 15360 checked, 0 failures
+
+=== animate summary: mode=async size=small ===
+config: workload=assets/objects/Koenigsegg.obj clusters=4 faces_per_cluster=1024 rays=64x64 workers=4 frames=240 K=1 verify_every=64 seed=20261209
+camera: d=141.148 extent_radius=65.175 fov=55
+update_us: mean=692.9 median=682.8 p95=905.4 p99=1022.6
+render_us: mean=732.3 median=714.5 p95=960.6 p99=1103.9
+total_us:  mean=1425.2 median=1427.1 p95=1773.9 p99=2005.1
+release_us: mean=2.8 median=2.8 p95=3.9 p99=4.7
+frame_us (update+render+release): mean=1427.9 median=1430.2 p95=1776.6 p99=2008.3
+node_visits/ray: first10=6.09 last10=7.45 min=5.41 max=10.54
+prim_tests/ray:  first10=0.23 last10=0.41 min=0.18 max=0.62
+hit_fraction=0.030 (29345 hits / 983040 ray-frames)
+verify: 15360 checked, 0 failures
+async builder: published=239 discarded=0
+
+=== animate summary: mode=refit size=medium ===
+config: workload=assets/objects/Koenigsegg.obj clusters=8 faces_per_cluster=4096 rays=64x64 workers=4 frames=240 K=1 verify_every=64 seed=20261209
+camera: d=139.366 extent_radius=64.352 fov=55
+update_us: mean=1128.9 median=1084.3 p95=1465.8 p99=1934.7
+render_us: mean=710.3 median=687.2 p95=994.7 p99=1172.2
+total_us:  mean=1839.3 median=1811.7 p95=2324.5 p99=2993.3
+release_us: mean=0.0 median=0.0 p95=0.0 p99=0.0
+frame_us (update+render+release): mean=1839.3 median=1811.7 p95=2324.5 p99=2993.3
+node_visits/ray: first10=7.19 last10=20.16 min=6.58 max=35.35
+prim_tests/ray:  first10=0.22 last10=0.33 min=0.18 max=0.47
+hit_fraction=0.033 (32809 hits / 983040 ray-frames)
+verify: 15360 checked, 0 failures
+
+=== animate summary: mode=sync size=medium ===
+config: workload=assets/objects/Koenigsegg.obj clusters=8 faces_per_cluster=4096 rays=64x64 workers=4 frames=240 K=1 verify_every=64 seed=20261209
+camera: d=139.366 extent_radius=64.352 fov=55
+update_us: mean=6931.0 median=6882.5 p95=7685.6 p99=8694.4
+render_us: mean=545.8 median=524.5 p95=700.4 p99=917.8
+total_us:  mean=7476.8 median=7420.9 p95=8291.3 p99=9183.5
+release_us: mean=0.3 median=0.3 p95=0.5 p99=0.6
+frame_us (update+render+release): mean=7477.2 median=7421.2 p95=8291.6 p99=9183.9
+node_visits/ray: first10=6.96 last10=7.18 min=6.37 max=9.81
+prim_tests/ray:  first10=0.23 last10=0.35 min=0.18 max=0.55
+hit_fraction=0.033 (32809 hits / 983040 ray-frames)
+verify: 15360 checked, 0 failures
+
+=== animate summary: mode=async size=medium ===
+config: workload=assets/objects/Koenigsegg.obj clusters=8 faces_per_cluster=4096 rays=64x64 workers=4 frames=240 K=1 verify_every=64 seed=20261209
+camera: d=139.366 extent_radius=64.352 fov=55
+update_us: mean=700.8 median=684.6 p95=868.0 p99=1006.9
+render_us: mean=671.6 median=653.8 p95=870.4 p99=1047.4
+total_us:  mean=1372.3 median=1355.4 p95=1665.4 p99=1898.4
+release_us: mean=2.6 median=2.6 p95=3.6 p99=4.5
+frame_us (update+render+release): mean=1375.0 median=1358.7 p95=1667.0 p99=1900.8
+node_visits/ray: first10=6.90 last10=7.19 min=6.37 max=9.81
+prim_tests/ray:  first10=0.22 last10=0.36 min=0.18 max=0.55
+hit_fraction=0.033 (32811 hits / 983040 ray-frames)
+verify: 15360 checked, 0 failures
+async builder: published=239 discarded=0
+
+=== animate summary: mode=refit size=large ===
+config: workload=assets/objects/Koenigsegg.obj clusters=16 faces_per_cluster=8192 rays=64x64 workers=4 frames=240 K=1 verify_every=64 seed=20261209
+camera: d=118.939 extent_radius=54.920 fov=55
+update_us: mean=1078.0 median=1066.5 p95=1340.9 p99=1536.6
+render_us: mean=1321.5 median=1281.0 p95=1980.6 p99=2180.9
+total_us:  mean=2399.5 median=2311.3 p95=3162.9 p99=3413.3
+release_us: mean=0.0 median=0.0 p95=0.0 p99=0.0
+frame_us (update+render+release): mean=2399.5 median=2311.3 p95=3162.9 p99=3413.3
+node_visits/ray: first10=12.21 last10=57.17 min=11.38 max=83.12
+prim_tests/ray:  first10=0.36 last10=0.49 min=0.30 max=0.69
+hit_fraction=0.055 (54248 hits / 983040 ray-frames)
+verify: 15360 checked, 0 failures
+
+=== animate summary: mode=sync size=large ===
+config: workload=assets/objects/Koenigsegg.obj clusters=16 faces_per_cluster=8192 rays=64x64 workers=4 frames=240 K=1 verify_every=64 seed=20261209
+camera: d=118.939 extent_radius=54.920 fov=55
+update_us: mean=6755.1 median=6666.7 p95=8056.8 p99=8891.7
+render_us: mean=637.8 median=626.1 p95=812.5 p99=1021.6
+total_us:  mean=7393.0 median=7256.5 p95=8689.1 p99=9723.0
+release_us: mean=0.2 median=0.2 p95=0.5 p99=0.5
+frame_us (update+render+release): mean=7393.2 median=7256.7 p95=8689.3 p99=9723.5
+node_visits/ray: first10=11.24 last10=12.57 min=10.84 max=16.50
+prim_tests/ray:  first10=0.39 last10=0.60 min=0.32 max=0.80
+hit_fraction=0.055 (54248 hits / 983040 ray-frames)
+verify: 15360 checked, 0 failures
+
+=== animate summary: mode=async size=large ===
+config: workload=assets/objects/Koenigsegg.obj clusters=16 faces_per_cluster=8192 rays=64x64 workers=4 frames=240 K=1 verify_every=64 seed=20261209
+camera: d=118.939 extent_radius=54.920 fov=55
+update_us: mean=648.5 median=638.8 p95=859.4 p99=1234.2
+render_us: mean=823.6 median=790.8 p95=1184.7 p99=1453.3
+total_us:  mean=1472.2 median=1445.2 p95=1925.2 p99=2288.4
+release_us: mean=2.4 median=2.3 p95=3.9 p99=4.7
+frame_us (update+render+release): mean=1474.6 median=1447.5 p95=1928.6 p99=2291.4
+node_visits/ray: first10=11.24 last10=12.58 min=10.84 max=16.50
+prim_tests/ray:  first10=0.37 last10=0.59 min=0.32 max=0.80
+hit_fraction=0.055 (54250 hits / 983040 ray-frames)
+verify: 15360 checked, 0 failures
+async builder: published=239 discarded=0

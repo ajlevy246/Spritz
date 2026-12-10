@@ -1,0 +1,42 @@
+scale: rays=128x128 reps=9 meshes=4 workers={1,2,4,8,16,32,}
+CSV: mesh,faces,nodes,workers,rep,rays,render_us,node_visits,prim_tests,hits
+
+=== scale: mesh=snowden_bust faces=26447 nodes=16383 rays=16384 reps=9 ===
+workers       mean_us       min_us   speedup  efficiency       rays/sec
+1              5511.0       5166.3     1.00x       1.00        2972945
+2              3323.4       3256.2     1.66x       0.83        4929901
+4              2286.1       2229.4     2.41x       0.60        7166816
+8              1251.2       1148.7     4.40x       0.55       13094390
+16             1057.1        876.5     5.21x       0.33       15498907
+32             1448.1        747.4     3.81x       0.12       11314431
+traversal (worker-independent): node_visits=312164 prim_tests=19603 hits=3110 (node visits/ray=19.1)
+
+=== scale: mesh=koenigsegg faces=42891 nodes=32767 rays=16384 reps=9 ===
+workers       mean_us       min_us   speedup  efficiency       rays/sec
+1              3904.0       3531.0     1.00x       1.00        4196677
+2              2235.3       2159.7     1.75x       0.87        7329576
+4              1916.9       1775.9     2.04x       0.51        8546986
+8              1005.9        960.1     3.88x       0.49       16287506
+16              817.6        673.4     4.78x       0.30       20039523
+32             1160.9        769.2     3.36x       0.11       14113773
+traversal (worker-independent): node_visits=312448 prim_tests=17539 hits=2827 (node visits/ray=19.1)
+
+=== scale: mesh=soup_64k faces=65536 nodes=32767 rays=16384 reps=9 ===
+workers       mean_us       min_us   speedup  efficiency       rays/sec
+1           1854110.1    1735834.2     1.00x       1.00           8837
+2            944493.3     903624.2     1.96x       0.98          17347
+4            766641.1     758543.8     2.42x       0.60          21371
+8            431468.0     424470.4     4.30x       0.54          37973
+16           240327.0     231454.0     7.71x       0.48          68174
+32           153200.0     146125.6    12.10x       0.38         106945
+traversal (worker-independent): node_visits=67562336 prim_tests=12196537 hits=6493 (node visits/ray=4123.7)
+
+=== scale: mesh=soup_256k faces=262144 nodes=131071 rays=16384 reps=9 ===
+workers       mean_us       min_us   speedup  efficiency       rays/sec
+1           6096880.7    5606383.5     1.00x       1.00           2687
+2           2832570.7    2805874.7     2.15x       1.08           5784
+4           2678916.8    2397089.7     2.28x       0.57           6116
+8           1485449.6    1434640.9     4.10x       0.51          11030
+16           846545.4     790578.6     7.20x       0.45          19354
+32           498680.7     480715.4    12.23x       0.38          32855
+traversal (worker-independent): node_visits=202126964 prim_tests=26692136 hits=6677 (node visits/ray=12336.9)

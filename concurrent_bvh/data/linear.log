@@ -1,0 +1,26 @@
+linear: rays=64x64 reps=3 verify_every=64 meshes=4
+CSV: mesh,faces,nodes,method,rep,rays,time_us,prim_tests,node_visits,hits
+
+=== linear: mesh=snowden_bust faces=26447 nodes=16383 rays=4096 ===
+linear mean=1647388.8 us   bvh mean=2938.5 us   speedup=560.6x
+prim tests/ray: linear=26447 bvh=1.2 (reduction 22682x)   node visits/ray (bvh)=18.7
+hits: linear=766 bvh=766 (of 4096 rays)
+equivalence: 64 sampled rays, 0 failures
+
+=== linear: mesh=koenigsegg faces=42891 nodes=32767 rays=4096 ===
+linear mean=1323089.5 us   bvh mean=1327.1 us   speedup=997.0x
+prim tests/ray: linear=42891 bvh=1.0 (reduction 42272x)   node visits/ray (bvh)=19.0
+hits: linear=702 bvh=702 (of 4096 rays)
+equivalence: 64 sampled rays, 0 failures
+
+=== linear: mesh=soup_64k faces=65536 nodes=32767 rays=4096 ===
+linear mean=3533337.4 us   bvh mean=451025.7 us   speedup=7.8x
+prim tests/ray: linear=65536 bvh=746.9 (reduction 88x)   node visits/ray (bvh)=4147.0
+hits: linear=1609 bvh=1609 (of 4096 rays)
+equivalence: 64 sampled rays, 0 failures
+
+=== linear: mesh=soup_256k faces=262144 nodes=131071 rays=4096 ===
+linear mean=15570092.1 us   bvh mean=1680830.1 us   speedup=9.3x
+prim tests/ray: linear=262144 bvh=1625.8 (reduction 161x)   node visits/ray (bvh)=12374.1
+hits: linear=1656 bvh=1656 (of 4096 rays)
+equivalence: 64 sampled rays, 0 failures

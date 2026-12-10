@@ -1,0 +1,7 @@
+readers phase: frames=200 period=10000 us delay=4 readers=1 version_faces=32768
+CSV: role,reader,tick,version_id,work_us,release_us,rss_kb,retained
+publisher: publish_us mean=5.0 p95=0.4 p99=0.5 max=959.8
+reader 0: acquire_us mean=0.5 p95=1.0 p99=1.4 | release_us mean=8.1 p95=2.6 p99=179.5 max=321.2 (195 releases)
+rss_peak_kb=74348 retained_max=4 verify_failures=0
+note: delay >= 1 - releases land on the reader thread (deferred
+      destruction); publishes stay pure exchanges.

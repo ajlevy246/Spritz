@@ -1,0 +1,83 @@
+refit benchmark: reps=15 workers={1,2,4,8,16,32,}
+
+snowden_bust: faces=26447 nodes=16383 leaves=8192 depth=14 prims_per_leaf=3.2
+
+variant    workers       min_us      mean_us   speedup
+sequential 0              260.5        302.3     1.00x
+rebuild    0             3152.9       4036.7     0.08x
+barrier    1              363.4       1068.8     0.72x
+atomic     1              456.8        549.8     0.57x
+barrier    2              228.3        425.0     1.14x
+atomic     2              340.7        614.9     0.76x
+barrier    4              224.6        416.9     1.16x
+atomic     4              229.5        278.2     1.14x
+barrier    8              220.4        602.1     1.18x
+atomic     8              300.8        636.1     0.87x
+barrier    16             199.3        723.0     1.31x
+atomic     16             425.4       1055.8     0.61x
+barrier    32             308.3       2468.2     0.84x
+atomic     32             606.1       2147.0     0.43x
+atomic overhead vs barrier (min delta): 4.8 .. 297.9 us
+bounds_valid after final refit: yes
+
+koenigsegg: faces=42891 nodes=32767 leaves=16384 depth=15 prims_per_leaf=2.6
+
+variant    workers       min_us      mean_us   speedup
+sequential 0              446.3        730.2     1.00x
+rebuild    0             5504.2       8032.5     0.08x
+barrier    1              549.6        630.6     0.81x
+atomic     1              765.3        835.4     0.58x
+barrier    2              330.1        417.7     1.35x
+atomic     2              512.3        619.3     0.87x
+barrier    4              315.7        419.7     1.41x
+atomic     4              410.3        560.2     1.09x
+barrier    8              260.2        376.3     1.72x
+atomic     8              334.1        426.5     1.34x
+barrier    16             299.3        428.4     1.49x
+atomic     16             565.3       1819.5     0.79x
+barrier    32             487.6       2923.2     0.92x
+atomic     32             689.4       2061.3     0.65x
+atomic overhead vs barrier (min delta): 73.9 .. 266.0 us
+bounds_valid after final refit: yes
+
+soup_64k: faces=65536 nodes=32767 leaves=16384 depth=15 prims_per_leaf=4.0
+
+variant    workers       min_us      mean_us   speedup
+sequential 0             1882.6       3524.3     1.00x
+rebuild    0            13888.4      15741.7     0.14x
+barrier    1             1886.8       2493.7     1.00x
+atomic     1             2370.3       3781.8     0.79x
+barrier    2             1253.1       2174.1     1.50x
+atomic     2             1512.3       2135.4     1.24x
+barrier    4             1061.9       1464.1     1.77x
+atomic     4             1228.7       1669.6     1.53x
+barrier    8              930.5       1433.9     2.02x
+atomic     8             1105.6       1481.6     1.70x
+barrier    16             826.0       1932.7     2.28x
+atomic     16             837.8       1633.2     2.25x
+barrier    32             936.0       2144.7     2.01x
+atomic     32            1168.0       2392.4     1.61x
+atomic overhead vs barrier (min delta): 11.8 .. 483.5 us
+bounds_valid after final refit: yes
+
+soup_256k: faces=262144 nodes=131071 leaves=65536 depth=17 prims_per_leaf=4.0
+
+variant    workers       min_us      mean_us   speedup
+sequential 0            13904.0      16428.2     1.00x
+rebuild    0            68985.2      72642.0     0.20x
+barrier    1             9825.1      17186.4     1.42x
+atomic     1            12167.9      19978.6     1.14x
+barrier    2             7627.2      12637.3     1.82x
+atomic     2             7178.4      12528.3     1.94x
+barrier    4             6824.5       9293.8     2.04x
+atomic     4             7505.6       8783.4     1.85x
+barrier    8             5205.9       6702.0     2.67x
+atomic     8             5790.7       6800.9     2.40x
+barrier    16            5234.0       7256.4     2.66x
+atomic     16            5269.0       6865.8     2.64x
+barrier    32            5262.2       6677.8     2.64x
+atomic     32            5094.9       7667.7     2.73x
+atomic overhead vs barrier (min delta): -448.8 .. 2342.8 us
+bounds_valid after final refit: yes
+
+done

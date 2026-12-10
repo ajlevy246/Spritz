@@ -1,0 +1,29 @@
+animate: frames=240 rays=64x64 workers=4 K=16 verify_every=64 seed=20261209 sizes=1 modes=2
+CSV: mode,size,frame,version_id,topology_age,update_us,render_us,release_us,rays,node_visits,prim_tests,hits,verify_checked,verify_failures
+
+=== animate summary: mode=sync size=medium ===
+config: workload=soup clusters=8 faces_per_cluster=4096 rays=64x64 workers=4 frames=240 K=16 verify_every=64 seed=20261209
+camera: d=16.531 extent_radius=7.633 fov=55
+update_us: mean=326.4 median=0.1 p95=4925.5 p99=6393.4
+render_us: mean=6021.6 median=5927.1 p95=7211.0 p99=7679.0
+total_us:  mean=6348.0 median=6036.9 p95=10415.5 p99=12579.0
+release_us: mean=0.4 median=0.3 p95=0.5 p99=0.7
+frame_us (update+render+release): mean=6348.4 median=6037.2 p95=10415.7 p99=12579.3
+node_visits/ray: first10=88.59 last10=109.86 min=85.37 max=111.88
+prim_tests/ray:  first10=17.37 last10=20.55 min=15.96 max=22.77
+hit_fraction=0.063 (62368 hits / 983040 ray-frames)
+verify: 15360 checked, 0 failures
+
+=== animate summary: mode=async size=medium ===
+config: workload=soup clusters=8 faces_per_cluster=4096 rays=64x64 workers=4 frames=240 K=16 verify_every=64 seed=20261209
+camera: d=16.531 extent_radius=7.633 fov=55
+update_us: mean=38.4 median=0.1 p95=539.6 p99=675.9
+render_us: mean=6120.0 median=6038.4 p95=7380.1 p99=7672.0
+total_us:  mean=6158.4 median=6086.8 p95=7436.6 p99=7735.3
+release_us: mean=0.5 median=0.4 p95=1.9 p99=3.0
+frame_us (update+render+release): mean=6158.9 median=6087.2 p95=7437.0 p99=7735.7
+node_visits/ray: first10=88.59 last10=109.86 min=85.37 max=111.88
+prim_tests/ray:  first10=17.37 last10=20.55 min=15.96 max=22.77
+hit_fraction=0.063 (62340 hits / 983040 ray-frames)
+verify: 15360 checked, 0 failures
+async builder: published=14 discarded=0

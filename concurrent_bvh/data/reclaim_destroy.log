@@ -1,0 +1,9 @@
+destroy phase: reps=9  sizeof: Vec3=24 TriangularFace=12 TriNode=80 TriPrim=80
+note: RSS usually does not drop after destruction - the allocator
+      reuses the pages; retention is measured in the readers phase.
+CSV: size,faces,nodes,bytes,rep,destroy_us,rss_before_kb,rss_after_kb
+soup_4k        faces=   4096 bytes=   835504  mean=     14.6 us  p95=     21.0  p99=     21.5  us/1kfaces=  3.56
+koenigsegg     faces=  42891 bytes=  7199252  mean=     11.3 us  p95=     59.5  p99=     91.0  us/1kfaces=  0.26
+snowden_bust   faces=  26447 bytes=  4065196  mean=      0.4 us  p95=      0.5  p99=      0.5  us/1kfaces=  0.01
+soup_64k       faces=  65536 bytes= 13369264  mean=    350.1 us  p95=    809.2  p99=   1028.6  us/1kfaces=  5.34
+soup_256k      faces= 262144 bytes= 53477296  mean=    993.5 us  p95=   1108.0  p99=   1109.9  us/1kfaces=  3.79
