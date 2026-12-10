@@ -347,6 +347,53 @@ void test_workload() {
     }
 }
 
+// Real-mesh workload (Stage 6 grounding): from_mesh builds the same
+// motion workload from an arbitrary mesh. Hermetic here (a synthetic
+// soup stands in for the model); the harness runs the real OBJ path.
+void test_model_workload() {
+    const TriangularMesh model = make_soup(1500, 99);
+    const std::size_t K = 5;
+    const AnimatedClusters wl = AnimatedClusters::from_mesh(model, K, 7);
+
+    check(wl.face_count() == model.faces.size(),
+          "model: face count preserved");
+    check(wl.vertex_count() == 3 * model.faces.size(),
+          "model: three unshared vertices per face");
+    check(wl.cluster_count() == K, "model: cluster count");
+
+    {
+        const AnimatedClusters twin = AnimatedClusters::from_mesh(model, K, 7);
+        std::vector<Vec3> a(wl.vertex_count()), b(twin.vertex_count());
+        bool agree = true;
+        for (int frame = 0; frame <= 7 && agree; ++frame) {
+            wl.fill_vertices(a, frame);
+            twin.fill_vertices(b, frame);
+            if (!same_vertices(a, b)) agree = false;
+        }
+        check(agree, "model: two instances agree on frames 0..7");
+    }
+    {
+        std::vector<Vec3> a(wl.vertex_count()), b(wl.vertex_count());
+        wl.fill_vertices(a, 0);
+        wl.fill_vertices(b, 1);
+        check(!same_vertices(a, b), "model: frame 0 differs from frame 1");
+    }
+    {
+        std::vector<Vec3> verts(wl.vertex_count());
+        bool extent_ok = true;
+        for (int frame = 0; frame <= 7; ++frame) {
+            wl.fill_vertices(verts, frame);
+            for (const Vec3& p : verts) {
+                if (p.length() > wl.extent_radius() + 1e-9) {
+                    extent_ok = false;
+                    break;
+                }
+            }
+        }
+        check(extent_ok, "model: extent_radius bounds every vertex");
+    }
+}
+
 // ---------------------------------------------------------------- strategies
 
 // same_hit with a value dump on mismatch (the `what` string carries the
@@ -697,6 +744,7 @@ int main() {
     test_counter_single_triangle();
     test_counter_soup();
     test_workload();
+    test_model_workload();
     test_strategy_equivalence();
     test_async_lag();
     test_renderer_determinism();
